@@ -173,4 +173,75 @@ VALUES ('2026-MM', 'comapan', '<Mes> 2026', '2026-MM-01', '2026-MM-<último>', F
 
 ---
 
-*Última actualización: 2026-07-21*
+## 10. Fuente OptiPlex (IG y TikTok)
+
+**Decisión de Kevin (6-dic-2026):** Instagram y TikTok salen de los lectores internos del OptiPlex, sin Apify.
+Facebook y LinkedIn siguen por Apify exactamente igual. El dashboard, el build, los PDF y su aspecto no cambian: los
+archivos internos tienen el mismo formato que los actores de Apify y pasan por los mismos `normalize_instagram` /
+`normalize_tiktok`.
+
+**Estado (7-dic-2026): EN PRUEBA, rama `optiplex/ig-tiktok-interno`. Producción sigue 100 % Apify** (el cron no trae
+inputs y `fuente` por defecto es `apify`).
+
+### Cómo funciona
+
+```
+OptiPlex                                                         GitHub Actions (Ingest mensual, fuente=optiplex)
+~/ops/comapan/captura.sh [mes…] [--subir]                        ingest_monthly.py --period P --interno datos_internos/P
+ └ scripts/captura_optiplex.py                                    ├ IG y TikTok: datos_internos/P/*.json → normalize (igual)
+    ├ IG: fichas-creadores/scripts/ig_sin_sesion.py cuenta        │   · lo no leído (null) conserva lo guardado en Supabase
+    │     (navegador limpio, sin sesión, tope 300 consultas/h)    │   · cuenta: campos vacíos ← último snapshot guardado
+    ├ TikTok: claude -p scripts/optiplex/leer_tiktok_chrome.md    │   · NO se borran posts ausentes (_quitar_borrados no corre)
+    │     --chrome (Chrome del OptiPlex, sin sesión,              ├ FB y LinkedIn: Apify como siempre
+    │     candado /tmp/chrome-optiplex.lock)                       └ resto igual (thumbnails, build y PDF en cadena)
+    ├ miniaturas → assets/thumbs/ en el acto (mismo nombre que la ingesta)
+    └ datos_internos/P/{instagram,tiktok,manifiesto}.json
+```
+
+- **Sin respaldo de Apify para IG/TikTok:** si el lector de IG se detiene (bloqueo, tope por hora, cambio de Instagram) o
+  Chrome no puede leer TikTok (captcha, cuelgue), esa red no se escribe y el script sale con código 2. Con
+  `fuente=optiplex`, si faltan `instagram.json` o `tiktok.json` de un mes, ese mes no se ingesta (error en Actions) y
+  Supabase no se toca.
+- **Capturas viejas:** la ingesta rechaza archivos de más de 96 h (`--max-edad-horas`).
+- **Cifras abreviadas** («1.2K»): se leen con `abreviado` de fichas-creadores; si lo guardado cae dentro del redondeo,
+  se queda el valor exacto guardado. El prompt de TikTok pide primero el JSON de la página (cifras exactas).
+- Crudos y logs de cada captura: `~/datos/crudos/comapan/<fecha_hora>/`; log del wrapper: `~/logs/comapan-captura.log`;
+  consultas de IG: `~/datos/ig-comentarios-registro.csv` (proyecto `comapan`).
+
+### Cómo correrlo
+
+```bash
+# OptiPlex
+~/ops/comapan/captura.sh 2026-12                  # prueba: captura y deja los archivos, no sube nada
+python3 scripts/comparar_interno.py 2026-12       # compara en seco contra 2026-12/index.html (no escribe nada)
+python3 tests/test_interno.py                     # pruebas con Supabase/Apify falsos
+~/ops/comapan/captura.sh --subir                  # producción: commit + push de datos_internos/ y miniaturas
+# GitHub: Actions → Ingest mensual → Run workflow → fuente = optiplex
+```
+
+### Límites conocidos
+
+| Límite | Efecto | Qué hace el sistema |
+|---|---|---|
+| IG sin sesión no da vistas ni compartidos | El normalizador de IG ya no los usaba (vistas IG = null y compartidos = 0 también con Apify) | Nada que hacer |
+| IG: reels fuera de la cuadrícula (solo en la pestaña Reels) no salen sin sesión | El post no se captura | No se borra; conserva lo guardado (no se actualizan sus cifras) |
+| IG: total de publicaciones del perfil, categoría, tipo de cuenta, web vienen vacíos | — | Se completan con el último snapshot guardado |
+| IG: tope 300 consultas/h compartido con fichas e influencers | Una captura usa ~5 | Si se llega al tope, falla y se reintenta luego |
+| TikTok por Chrome: captcha o cuelgue del renderer (visto el 6-dic-2026) | No hay datos de TikTok | Falla sin Apify; reintentar otro momento |
+| TikTok: `views_totales_90d` de la cuenta (suma de todos los videos que trae Apify) | La captura solo trae la ventana | Se conserva el valor guardado (no se muestra en el dashboard) |
+| `claude -p` necesita la sesión de Claude del OptiPlex vigente | Sin ella no hay TikTok | Renovar con `claude setup-token` para tareas desatendidas |
+
+### Pendiente para pasar a producción
+
+1. **Dónde viajan los archivos:** el repo es público y su `.gitignore` es lista blanca («cero filtraciones», bloquea
+   `**/raw/`); `datos_internos/` hoy está ignorado. Kevin decide: (a) agregar `!/datos_internos/` (quedan públicos en
+   GitHub y en Pages; son datos públicos de las redes), (b) otra vía privada, o (c) que el OptiPlex corra la ingesta.
+2. Merge de la rama a `main` (ingest, workflow, captura, docs).
+3. Cron del OptiPlex que corra `~/ops/comapan/captura.sh --subir` antes de la ingesta (p. ej. 20:00 Bogotá dom/mar/jue)
+   y cambiar el `schedule` del workflow para que use `fuente=optiplex` (el cron no trae inputs: hay que fijar
+   `FUENTE` en el YAML o mover el disparo a `workflow_dispatch` desde el OptiPlex con `gh workflow run`).
+4. `COMAPAN_REPO` del wrapper apuntando al clon de `main`.
+
+---
+
+*Última actualización: 2026-12-07 (sección 10, fuente OptiPlex en prueba)*
