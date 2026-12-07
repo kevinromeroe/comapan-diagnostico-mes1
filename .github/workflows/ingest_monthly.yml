@@ -7,6 +7,12 @@ on:
         description: "Mes(es) a ingestar (YYYY-MM, separados por espacio). Vacío = mes actual (Bogotá) + mes anterior si estamos en los primeros 7 días."
         required: false
         default: ""
+      fuente:
+        description: "Fuente de Instagram y TikTok. apify = como siempre. optiplex = archivos datos_internos/<mes>/ que sube el OptiPlex (FB y LinkedIn siguen por Apify)."
+        type: choice
+        options: [apify, optiplex]
+        required: false
+        default: apify
   schedule:
     # 2 veces por semana (pedido del cliente, de diciembre 2026 en adelante; Kevin, 10-dic-2026): lunes y jueves 7:00 Bogotá (UTC-5) == 12:00 UTC.
     # Antes (18-nov-2026): domingo, martes y jueves 21:00 Bogotá (cron "0 2 * * 1,3,5").
@@ -55,14 +61,29 @@ jobs:
           echo "period=$P" >> "$GITHUB_OUTPUT"
           echo "Período(s) a ingestar: $P"
 
+      # Fuente OptiPlex (Kevin, 6-dic-2026): con fuente=optiplex, IG y TikTok salen de datos_internos/<mes>/
+      # (los sube el OptiPlex); si faltan esos archivos ese mes NO se ingesta (no hay respaldo de Apify para IG/TT).
+      # El cron (schedule) no trae inputs: sigue en apify hasta que Kevin decida el cambio.
       - name: Run full ingester (IG, FB, TT, LI) con reintentos
+        env:
+          FUENTE: ${{ github.event.inputs.fuente || 'apify' }}
         run: |
+          echo "Fuente de Instagram y TikTok: $FUENTE"
           fallidos=""
           for P in ${{ steps.p.outputs.period }}; do
+            EXTRA=""
+            if [ "$FUENTE" = "optiplex" ]; then
+              if [ -f "datos_internos/$P/instagram.json" ] && [ -f "datos_internos/$P/tiktok.json" ]; then
+                EXTRA="--interno datos_internos/$P"
+              else
+                echo "::error::fuente=optiplex pero faltan datos_internos/$P/instagram.json o tiktok.json (corre la captura del OptiPlex)"
+                fallidos="$fallidos $P"; continue
+              fi
+            fi
             ok=0
             for i in 1 2 3; do
-              echo "== Intento $i de ingesta para $P =="
-              if python scripts/ingest_monthly.py --period "$P"; then ok=1; break; fi
+              echo "== Intento $i de ingesta para $P $EXTRA =="
+              if python scripts/ingest_monthly.py --period "$P" $EXTRA; then ok=1; break; fi
               echo "Ingesta falló (intento $i). Reintento en 60s… (útil para el cache de TikTok)"
               sleep 60
             done
@@ -89,6 +110,7 @@ jobs:
         run: |
           echo "### Ingest ${{ steps.p.outputs.period }}" >> $GITHUB_STEP_SUMMARY
           echo "- Disparo: ${{ github.event_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Fuente IG/TikTok: ${{ github.event.inputs.fuente || 'apify' }}" >> $GITHUB_STEP_SUMMARY
           echo "- Posts + accounts + aggregates en Supabase" >> $GITHUB_STEP_SUMMARY
           echo "- El build se dispara automáticamente al terminar OK (cadena workflow_run)" >> $GITHUB_STEP_SUMMARY
 

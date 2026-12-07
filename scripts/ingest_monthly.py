@@ -15,8 +15,13 @@ Caps por actor (max_total_charge_usd):
     TOTAL cap:     $2.10
 
 Uso (en workflow):
-    python scripts/ingest_junio_full.py --period 2026-06
-    python scripts/ingest_junio_full.py --period 2026-07
+    python scripts/ingest_monthly.py --period 2026-06
+    python scripts/ingest_monthly.py --period 2026-12 --interno datos_internos/2026-12
+
+--interno <carpeta> (fuente OptiPlex, decisión de Kevin 6-dic-2026): Instagram y TikTok se toman de los archivos que
+deja scripts/captura_optiplex.py en el OptiPlex (sin Apify); Facebook y LinkedIn siguen por Apify igual que siempre.
+Para esas dos redes: lo que el lector no leyó (vistas/compartidos de IG, cifras no visibles) conserva el valor ya
+guardado en Supabase, y los posts que no vinieron NO se borran. Ver docs/RUNBOOK.md «Fuente OptiPlex (IG y TikTok)».
 """
 from __future__ import annotations
 
@@ -27,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from pipeline.extract import interno
 from pipeline.extract.apify_client import ApifyClient
 from pipeline.load.supabase_client import Supabase
 from pipeline.transform import normalize
@@ -178,6 +184,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--period", required=True,
                         help="Periodo en formato YYYY-MM (ej: 2026-06, 2026-07)")
+    parser.add_argument("--interno", default=None,
+                        help="Carpeta datos_internos/<periodo>: IG y TikTok desde el OptiPlex (FB y LinkedIn por Apify)")
+    parser.add_argument("--max-edad-horas", type=float, default=96,
+                        help="Con --interno: rechaza capturas más viejas que esto (default 96 h)")
     args = parser.parse_args()
 
     global PERIOD_ID
@@ -185,6 +195,20 @@ def main() -> int:
     if not (len(PERIOD_ID) == 7 and PERIOD_ID[4] == "-"):
         print(f"✗ Periodo invalido: '{PERIOD_ID}'. Usar formato YYYY-MM.")
         return 1
+
+    # Fuente OptiPlex: se valida ANTES de tocar Supabase o Apify (si falta o está vieja, no se hace nada)
+    internos: dict = {}
+    if args.interno:
+        try:
+            internos = interno.cargar(args.interno, args.max_edad_horas)
+        except (interno.FuenteInternaError, ValueError, KeyError) as exc:
+            print(f"✗ Fuente OptiPlex no utilizable: {exc}")
+            print("  No se modificó Supabase.")
+            return 1
+        for plat, d in internos.items():
+            print(f"  Fuente OptiPlex · {plat}: {len(d['items'])} ítems, capturado {d['capturado']} "
+                  f"(hace {d['_edad_horas']} h) — {d['fuente']}")
+    fuente_interna = set(internos)
 
     cfg = load_client(CLIENT_ID)["platforms"]
     sb = Supabase()
@@ -201,15 +225,19 @@ def main() -> int:
     platforms_data: dict[str, dict] = {}
 
     # ── Instagram ──
-    ig_run = run_platform("instagram", "Instagram (apify/instagram-scraper)", lambda:
-        normalize.normalize_instagram(
-            apify.run_actor_sync(
-                cfg["instagram"]["apify"]["actor_id"],
-                cfg["instagram"]["apify"]["input"],
-                max_total_charge_usd=CAPS["instagram"],
+    if "instagram" in fuente_interna:
+        ig_run = run_platform("instagram", "Instagram (OptiPlex, lector sin sesión)", lambda:
+            interno.normalizar("instagram", internos["instagram"]))
+    else:
+        ig_run = run_platform("instagram", "Instagram (apify/instagram-scraper)", lambda:
+            normalize.normalize_instagram(
+                apify.run_actor_sync(
+                    cfg["instagram"]["apify"]["actor_id"],
+                    cfg["instagram"]["apify"]["input"],
+                    max_total_charge_usd=CAPS["instagram"],
+                )
             )
         )
-    )
     if ig_run["ok"]:
         ig_run["data"]["posts"] = _filter_window(ig_run["data"]["posts"], start, end)
         platforms_data["instagram"] = ig_run["data"]
@@ -252,15 +280,19 @@ def main() -> int:
     # ── TikTok ── (2 actores: profile + posts)
     tt_profile = None
     tt_posts_data = None
-    tt_prof_run = run_platform("tt_profile", "TikTok profile (clockworks/tiktok-profile-scraper)", lambda:
-        normalize.normalize_tiktok(
-            apify.run_actor_sync(
-                cfg["tiktok"]["apify"]["profile"]["actor_id"],
-                cfg["tiktok"]["apify"]["profile"]["input"],
-                max_total_charge_usd=CAPS["tiktok_profile"],
+    if "tiktok" in fuente_interna:
+        tt_prof_run = run_platform("tt_profile", "TikTok (OptiPlex, Chrome sin sesión)", lambda:
+            interno.normalizar("tiktok", internos["tiktok"]))
+    else:
+        tt_prof_run = run_platform("tt_profile", "TikTok profile (clockworks/tiktok-profile-scraper)", lambda:
+            normalize.normalize_tiktok(
+                apify.run_actor_sync(
+                    cfg["tiktok"]["apify"]["profile"]["actor_id"],
+                    cfg["tiktok"]["apify"]["profile"]["input"],
+                    max_total_charge_usd=CAPS["tiktok_profile"],
+                )
             )
         )
-    )
     if tt_prof_run["ok"]:
         tt_profile = tt_prof_run["data"].get("account")
 
@@ -338,10 +370,18 @@ def main() -> int:
         if platform in accounts_previos:
             print(f"  · {platform}: account del mes conservado (mes cerrado)")
         elif block.get("account"):
-            sb.upsert("accounts", [_account_row(block["account"], PERIOD_ID, platform)],
-                      on_conflict="client_id,period_id,platform")
+            fila = _account_row(block["account"], PERIOD_ID, platform)
+            if platform in fuente_interna:   # lo que el lector no trae se completa con el último snapshot guardado
+                fila = interno.completar_cuenta(sb, CLIENT_ID, platform, fila)
+            sb.upsert("accounts", [fila], on_conflict="client_id,period_id,platform")
             print(f"  ✓ {platform}: account upserted")
         posts = block.get("posts") or []
+        if posts and platform in fuente_interna:
+            # Métricas no leídas (null) → se conserva lo guardado; nunca se pisan con null/0
+            c = interno.conservar_metricas(sb, platform, posts)
+            print(f"    └ fuente OptiPlex: {c['conservados']} valores no leídos conservados de Supabase, "
+                  f"{c['abreviados_conservados']} cifras abreviadas con el valor exacto guardado, "
+                  f"{c['sin_valor_previo']} sin valor previo")
         if posts:
             sb.upsert("posts", _post_rows(CLIENT_ID, platform, posts), on_conflict="id")
             aggs = _platform_aggregates(posts)
@@ -367,7 +407,11 @@ def main() -> int:
                 else:
                     dl_fail += 1
             print(f"    └ thumbnails: ✓{dl_ok}  ✗{dl_fail}")
-            _quitar_borrados(sb, platform, posts)
+            if platform in fuente_interna:
+                # Un post que el lector no vio (p. ej. reel fuera de la cuadrícula de IG) NO prueba que se borró
+                print("    └ fuente OptiPlex: no se borran posts ausentes de la captura")
+            else:
+                _quitar_borrados(sb, platform, posts)
         else:
             print(f"  ⚠ {platform}: sin posts en junio (cuenta sí guardada si existe)")
 
