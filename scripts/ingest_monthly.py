@@ -196,18 +196,16 @@ def main() -> int:
         print(f"✗ Periodo invalido: '{PERIOD_ID}'. Usar formato YYYY-MM.")
         return 1
 
-    # Fuente OptiPlex: se valida ANTES de tocar Supabase o Apify (si falta o está vieja, no se hace nada)
+    # Fuente OptiPlex primero, Apify de respaldo (Kevin, 10-dic-2026), red por red:
+    # lo que el OptiPlex no trae (falta, está viejo o dañado) se trae por Apify; Supabase no se toca por esto.
     internos: dict = {}
     if args.interno:
-        try:
-            internos = interno.cargar(args.interno, args.max_edad_horas)
-        except (interno.FuenteInternaError, ValueError, KeyError) as exc:
-            print(f"✗ Fuente OptiPlex no utilizable: {exc}")
-            print("  No se modificó Supabase.")
-            return 1
+        internos, motivos = interno.cargar_con_respaldo(args.interno, args.max_edad_horas)
         for plat, d in internos.items():
             print(f"  Fuente OptiPlex · {plat}: {len(d['items'])} ítems, capturado {d['capturado']} "
                   f"(hace {d['_edad_horas']} h) — {d['fuente']}")
+        for plat, motivo in motivos.items():
+            print(f"  ⚠ Respaldo Apify · {plat}: el OptiPlex no sirvió ({motivo})")
     fuente_interna = set(internos)
 
     cfg = load_client(CLIENT_ID)["platforms"]

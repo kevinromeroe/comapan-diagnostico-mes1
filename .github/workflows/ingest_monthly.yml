@@ -8,11 +8,11 @@ on:
         required: false
         default: ""
       fuente:
-        description: "Fuente de Instagram y TikTok. apify = como siempre. optiplex = archivos datos_internos/<mes>/ que sube el OptiPlex (FB y LinkedIn siguen por Apify)."
+        description: "Fuente de Instagram y TikTok. optiplex (por defecto) = archivos datos_internos/<mes>/ que sube el OptiPlex y, red por red, Apify de respaldo si faltan o están viejos. apify = solo Apify. (FB y LinkedIn siempre por Apify)."
         type: choice
-        options: [apify, optiplex]
+        options: [optiplex, apify]
         required: false
-        default: apify
+        default: optiplex
   schedule:
     # 2 veces por semana (pedido del cliente, de diciembre 2026 en adelante; Kevin, 10-dic-2026): lunes y jueves 7:00 Bogotá (UTC-5) == 12:00 UTC.
     # Antes (18-nov-2026): domingo, martes y jueves 21:00 Bogotá (cron "0 2 * * 1,3,5").
@@ -61,24 +61,19 @@ jobs:
           echo "period=$P" >> "$GITHUB_OUTPUT"
           echo "Período(s) a ingestar: $P"
 
-      # Fuente OptiPlex (Kevin, 6-dic-2026): con fuente=optiplex, IG y TikTok salen de datos_internos/<mes>/
-      # (los sube el OptiPlex); si faltan esos archivos ese mes NO se ingesta (no hay respaldo de Apify para IG/TT).
-      # El cron (schedule) no trae inputs: sigue en apify hasta que Kevin decida el cambio.
+      # Fuente de IG y TikTok (Kevin, 10-dic-2026): SIEMPRE el OptiPlex primero y Apify como segunda alternativa.
+      # Con fuente=optiplex (por defecto, también en el cron) se lee datos_internos/<mes>/ y, red por red, lo que falte,
+      # esté viejo (>96 h) o dañado se trae por Apify. fuente=apify fuerza solo Apify. FB y LinkedIn siempre por Apify.
       - name: Run full ingester (IG, FB, TT, LI) con reintentos
         env:
-          FUENTE: ${{ github.event.inputs.fuente || 'apify' }}
+          FUENTE: ${{ github.event.inputs.fuente || 'optiplex' }}
         run: |
-          echo "Fuente de Instagram y TikTok: $FUENTE"
+          echo "Fuente de Instagram y TikTok: $FUENTE (optiplex = OptiPlex primero, Apify de respaldo)"
           fallidos=""
           for P in ${{ steps.p.outputs.period }}; do
             EXTRA=""
             if [ "$FUENTE" = "optiplex" ]; then
-              if [ -f "datos_internos/$P/instagram.json" ] && [ -f "datos_internos/$P/tiktok.json" ]; then
-                EXTRA="--interno datos_internos/$P"
-              else
-                echo "::error::fuente=optiplex pero faltan datos_internos/$P/instagram.json o tiktok.json (corre la captura del OptiPlex)"
-                fallidos="$fallidos $P"; continue
-              fi
+              EXTRA="--interno datos_internos/$P"
             fi
             ok=0
             for i in 1 2 3; do

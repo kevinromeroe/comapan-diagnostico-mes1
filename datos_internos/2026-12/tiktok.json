@@ -1,0 +1,50 @@
+{
+ "fuente": "Claude in Chrome del OptiPlex (scripts/optiplex/leer_tiktok_chrome.md), sin sesión",
+ "capturado": "2026-12-10T15:52:15+00:00",
+ "periodo": "2026-12",
+ "perfil": {
+  "name": "comapanco",
+  "nickName": "Comapan 🍞",
+  "signature": "El sabor de la una sonrisa se transmite",
+  "verified": false,
+  "fans": 6873,
+  "following": 94,
+  "video": 435,
+  "heart": 45800
+ },
+ "items": [
+  {
+   "id": "7715581544655719701",
+   "text": null,
+   "createTime": 1796423817,
+   "createTimeISO": "2026-12-04T22:36:57.000Z",
+   "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7715581544655719701",
+   "diggCount": null,
+   "commentCount": null,
+   "shareCount": null,
+   "collectCount": null,
+   "playCount": 291,
+   "isSlideshow": false,
+   "isPinned": false,
+   "hashtags": [],
+   "videoMeta": {
+    "coverUrl": null,
+    "duration": null
+   },
+   "authorMeta": {
+    "name": "comapanco",
+    "nickName": "Comapan 🍞",
+    "signature": "El sabor de la una sonrisa se transmite",
+    "verified": false,
+    "fans": 6873,
+    "following": 94,
+    "video": 435,
+    "heart": 45800
+   },
+   "isAd": false,
+   "_tolerancia": {},
+   "_origen": "no_abierta",
+   "fuente": "optiplex-chrome"
+  }
+ ]
+}

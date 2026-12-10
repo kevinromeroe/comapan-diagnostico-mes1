@@ -60,6 +60,19 @@ def cargar(carpeta: str | Path, max_edad_horas: float | None = 96,
     return out
 
 
+def cargar_con_respaldo(carpeta: str | Path, max_edad_horas: float | None = 96,
+                        plataformas: tuple[str, ...] = PLATAFORMAS) -> tuple[dict[str, dict], dict[str, str]]:
+    """OptiPlex primero, Apify de respaldo (Kevin, 10-dic-2026). Red por red: devuelve (usables, motivos).
+    Lo que falta, es viejo o está dañado no detiene la corrida: va a `motivos` y esa red se trae por Apify."""
+    usables, motivos = {}, {}
+    for plat in plataformas:
+        try:
+            usables.update(cargar(carpeta, max_edad_horas, (plat,)))
+        except (FuenteInternaError, ValueError, KeyError) as exc:   # JSONDecodeError es ValueError
+            motivos[plat] = str(exc)
+    return usables, motivos
+
+
 def _faltantes(plat: str, item: dict) -> tuple[list[str], dict[str, int]]:
     """Métricas que el lector no leyó (null o -1 = me gusta ocultos) y tolerancias de cifras abreviadas («1.2K»)."""
     falt = []

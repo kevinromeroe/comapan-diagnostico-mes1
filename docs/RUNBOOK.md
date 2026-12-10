@@ -180,8 +180,10 @@ Facebook y LinkedIn siguen por Apify exactamente igual. El dashboard, el build, 
 archivos internos tienen el mismo formato que los actores de Apify y pasan por los mismos `normalize_instagram` /
 `normalize_tiktok`.
 
-**Estado (7-dic-2026): EN PRUEBA, rama `optiplex/ig-tiktok-interno`. Producción sigue 100 % Apify** (el cron no trae
-inputs y `fuente` por defecto es `apify`).
+**Estado (10-dic-2026): EN PRODUCCIÓN con regla de Kevin: «siempre el OptiPlex primero y Apify como segunda alternativa».**
+Cada corrida (cron lunes y jueves 7:00 Bogotá, o manual) lee `datos_internos/<mes>/` que sube el OptiPlex y, **red por red**,
+si el archivo falta, está viejo (>96 h) o dañado, esa red se trae por Apify (se imprime «⚠ Respaldo Apify · red»).
+Facebook y LinkedIn siempre por Apify. `fuente=apify` en una corrida manual fuerza solo Apify.
 
 ### Cómo funciona
 
@@ -231,16 +233,14 @@ python3 tests/test_interno.py                     # pruebas con Supabase/Apify f
 | TikTok: `views_totales_90d` de la cuenta (suma de todos los videos que trae Apify) | La captura solo trae la ventana | Se conserva el valor guardado (no se muestra en el dashboard) |
 | `claude -p` necesita la sesión de Claude del OptiPlex vigente | Sin ella no hay TikTok | Renovar con `claude setup-token` para tareas desatendidas |
 
-### Pendiente para pasar a producción
+### Producción (decisión de Kevin, 10-dic-2026, opción A)
 
-1. **Dónde viajan los archivos:** el repo es público y su `.gitignore` es lista blanca («cero filtraciones», bloquea
-   `**/raw/`); `datos_internos/` hoy está ignorado. Kevin decide: (a) agregar `!/datos_internos/` (quedan públicos en
-   GitHub y en Pages; son datos públicos de las redes), (b) otra vía privada, o (c) que el OptiPlex corra la ingesta.
-2. Merge de la rama a `main` (ingest, workflow, captura, docs).
-3. Cron del OptiPlex que corra `~/ops/comapan/captura.sh --subir` antes de la ingesta (p. ej. 20:00 Bogotá dom/mar/jue)
-   y cambiar el `schedule` del workflow para que use `fuente=optiplex` (el cron no trae inputs: hay que fijar
-   `FUENTE` en el YAML o mover el disparo a `workflow_dispatch` desde el OptiPlex con `gh workflow run`).
-4. `COMAPAN_REPO` del wrapper apuntando al clon de `main`.
+- Los archivos del OptiPlex viajan por el propio repo: `.gitignore` permite `datos_internos/` (cifras públicas de las
+  redes de Comapan, sin sesiones ni claves; los crudos de cada captura se quedan en `~/datos/crudos/comapan/`).
+- OptiPlex: cron `~/ops/comapan/captura.sh --subir` lunes y jueves 6:30 Bogotá (antes de la ingesta de las 7:00).
+  Si la captura de una red falla, el wrapper avisa por Telegram y no sube esa red: la ingesta usa Apify para ella.
+- `COMAPAN_REPO` del wrapper apunta al clon de `main` (`~/repos/comapan-diagnostico-mes1`).
+
 
 ---
 

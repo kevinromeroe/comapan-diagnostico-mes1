@@ -114,6 +114,46 @@ def test_cargar_rechaza_viejo_o_faltante():
             pass
 
 
+def test_cargar_con_respaldo_separa_lo_usable_de_lo_que_va_a_apify():
+    with tempfile.TemporaryDirectory() as t:
+        Path(t, "instagram.json").write_text(json.dumps({"fuente": "x", "capturado": AHORA, "perfil": {}, "items": []}))
+        usables, motivos = interno.cargar_con_respaldo(t, 96)
+        assert set(usables) == {"instagram"}
+        assert set(motivos) == {"tiktok"} and "falta" in motivos["tiktok"]
+        Path(t, "tiktok.json").write_text(json.dumps({"perfil": {}, "items": [], "capturado": "2026-01-01T00:00:00+00:00"}))
+        usables, motivos = interno.cargar_con_respaldo(t, 96)
+        assert set(usables) == {"instagram"} and "más viejo" in motivos["tiktok"]
+    usables, motivos = interno.cargar_con_respaldo("/no/existe", 96)
+    assert usables == {} and set(motivos) == {"instagram", "tiktok"}
+
+
+def test_ingest_usa_apify_solo_en_la_red_que_falta():
+    import scripts.ingest_monthly as m
+    with tempfile.TemporaryDirectory() as t:
+        Path(t, "instagram.json").write_text(json.dumps({"fuente": "x", "capturado": AHORA, "perfil": {"username": "comapan_co"},
+                                                         "items": [_ig_item(likesCount=40)]}))
+        sb, llamados = FakeSB(), []
+
+        class FakeApify:
+            def __init__(self, token): pass
+
+            def run_actor_sync(self, actor_id, inp, max_total_charge_usd=None):
+                llamados.append(actor_id)
+                return []
+
+        orig = (m.Supabase, m.ApifyClient, m.require_env, m._dl_thumb, sys.argv)
+        m.Supabase, m.ApifyClient, m.require_env = (lambda: sb), FakeApify, (lambda n: "x")
+        m._dl_thumb = lambda *a: None
+        sys.argv = ["ingest_monthly.py", "--period", "2026-12", "--interno", t]
+        try:
+            m.main()
+        finally:
+            m.Supabase, m.ApifyClient, m.require_env, m._dl_thumb, sys.argv = orig
+    cfg = m.load_client("comapan")["platforms"]
+    assert cfg["instagram"]["apify"]["actor_id"] not in llamados            # IG vino del OptiPlex
+    assert cfg["tiktok"]["apify"]["profile"]["actor_id"] in llamados        # TikTok falta → respaldo Apify
+
+
 def test_ingest_interno_no_borra_y_no_llama_apify_para_ig_tt(monkeypatch=None):
     import scripts.ingest_monthly as m
     with tempfile.TemporaryDirectory() as t:

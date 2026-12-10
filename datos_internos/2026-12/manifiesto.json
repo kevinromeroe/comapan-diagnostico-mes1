@@ -1,0 +1,42 @@
+{
+ "periodo": "2026-12",
+ "instagram": {
+  "lector": "fichas-creadores/scripts/ig_sin_sesion.py cuenta (sin sesión)",
+  "consultas": 3,
+  "consultas_usadas": {
+   "perfil": [
+    "PolarisLoggedOutDesktopWWWProfileRootContentQuery",
+    "27981003384861049"
+   ],
+   "publicaciones": [
+    "PolarisOwnerToTimelineMediaLoggedOutQuery",
+    "28804787639203287"
+   ]
+  },
+  "publicaciones_leidas": 11,
+  "crudo": "/home/kevin/datos/crudos/comapan/2026-12-10_104617/ig_sin_sesion.json",
+  "sha256_crudo": "a2d5bb40527d36733acd34b405497e0a8267ccd1ce5359c5408fef752d796fd6",
+  "capturado": "2026-12-10T15:46:45+00:00",
+  "items_periodo": 10,
+  "miniaturas": {
+   "ya_estaba": 10
+  },
+  "archivo": "instagram.json",
+  "sha256": "510df46c4caf5c4e60167cc7aac22465bab0e53f930580c6f51d290911a893be"
+ },
+ "tiktok": {
+  "lector": "Claude in Chrome del OptiPlex (scripts/optiplex/leer_tiktok_chrome.md), sin sesión",
+  "resultado": "LEIDO 0",
+  "publicaciones_listadas": 1,
+  "publicaciones_abiertas": 0,
+  "crudo": "/home/kevin/datos/crudos/comapan/2026-12-10_104617/tiktok_captura.json",
+  "sha256_crudo": "696365284b53d4ec3033b74e3d1261a622b5ad8c948468c096e9b099ed7c184b",
+  "capturado": "2026-12-10T15:52:15+00:00",
+  "items_periodo": 1,
+  "miniaturas": {
+   "ya_estaba": 1
+  },
+  "archivo": "tiktok.json",
+  "sha256": "0a3700aae4335cbde486a368a12be4c8bd5df515d3fb8a5841d228c9dc112b32"
+ }
+}

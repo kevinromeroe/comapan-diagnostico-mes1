@@ -46,6 +46,10 @@
 !/scripts/
 !/scripts/**
 
+# Capturas del OptiPlex (Kevin, 10-dic-2026, opción A): cifras públicas de las redes de Comapan, sin sesiones ni claves.
+!/datos_internos/
+!/datos_internos/**
+
 !/tests/
 !/tests/**
 

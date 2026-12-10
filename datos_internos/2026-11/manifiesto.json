@@ -1,0 +1,33 @@
+{
+ "periodo": "2026-11",
+ "instagram": {
+  "lector": "fichas-creadores/scripts/ig_sin_sesion.py cuenta (sin sesión)",
+  "consultas": 5,
+  "consultas_usadas": {
+   "perfil": [
+    "PolarisLoggedOutDesktopWWWProfileRootContentQuery",
+    "27981003384861049"
+   ],
+   "publicaciones": [
+    "PolarisOwnerToTimelineMediaLoggedOutQuery",
+    "30448501881418081"
+   ]
+  },
+  "publicaciones_leidas": 29,
+  "crudo": "/home/kevin/datos/crudos/comapan/2026-12-06_110917/ig_sin_sesion.json",
+  "sha256_crudo": "0f4c38ecb178285ddef916bc24be94e76dde5836dd0a87507a24c9fd63b390ef",
+  "capturado": "2026-12-06T16:09:55+00:00",
+  "items_periodo": 20,
+  "miniaturas": {
+   "ya_estaba": 20
+  },
+  "archivo": "instagram.json",
+  "sha256": "bbab688f8b1c6ea40ac2a0467dbadb6c3559ea9fecaa19c48630f89b1ed144a6"
+ },
+ "tiktok": {
+  "ultimo_fallo": {
+   "cuando": "2026-12-07T12:14:37+00:00",
+   "motivo": "Chrome no pudo leer TikTok: FALLO: bloqueo en tiktok"
+  }
+ }
+}
