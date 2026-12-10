@@ -8,8 +8,9 @@ on:
         required: false
         default: ""
   schedule:
-    # Cada 2-3 días (Kevin, 18-nov-2026): domingo, martes y jueves 21:00 Bogotá (UTC-5) == lunes, miércoles y viernes 02:00 UTC
-    - cron: "0 2 * * 1,3,5"
+    # 2 veces por semana (Kevin, 10-dic-2026, pedido del cliente): lunes y jueves 7:00 Bogotá (UTC-5) == 12:00 UTC.
+    # Antes (18-nov-2026): domingo, martes y jueves 21:00 Bogotá (cron "0 2 * * 1,3,5").
+    - cron: "0 12 * * 1,4"
 
 # No permitir que se solapen dos ingestas
 concurrency:
