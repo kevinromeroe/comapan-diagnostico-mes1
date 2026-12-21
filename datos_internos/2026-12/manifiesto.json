@@ -2,7 +2,7 @@
  "periodo": "2026-12",
  "instagram": {
   "lector": "fichas-creadores/scripts/ig_sin_sesion.py cuenta (sin sesión)",
-  "consultas": 4,
+  "consultas": 5,
   "consultas_usadas": {
    "perfil": [
     "PolarisLoggedOutDesktopWWWProfileRootContentQuery",
@@ -10,20 +10,20 @@
    ],
    "publicaciones": [
     "PolarisOwnerToTimelineMediaLoggedOutQuery",
-    "28804787639203287"
+    "41118844251032186"
    ]
   },
-  "publicaciones_leidas": 21,
-  "crudo": "/home/kevin/datos/crudos/comapan/2026-12-17_063003/ig_sin_sesion.json",
-  "sha256_crudo": "ec2b35d9327f07452376192a935dc321425c3e8720c5436e2c8b841c83618325",
-  "capturado": "2026-12-17T11:30:34+00:00",
-  "items_periodo": 20,
+  "publicaciones_leidas": 25,
+  "crudo": "/home/kevin/datos/crudos/comapan/2026-12-21_063003/ig_sin_sesion.json",
+  "sha256_crudo": "f859ce4a3fa8e9985dc9116010c1e756d066d0bc8329add2eeb2724b4df684ae",
+  "capturado": "2026-12-21T11:30:42+00:00",
+  "items_periodo": 24,
   "miniaturas": {
-   "ok": 5,
-   "ya_estaba": 15
+   "ok": 4,
+   "ya_estaba": 20
   },
   "archivo": "instagram.json",
-  "sha256": "2db238d6a0566d9241abca2f50f60a36c6e5030f08bf88c7578f236276d4d63b"
+  "sha256": "91a6a97a0ce76a0c45b0f65179b47d8aec257b92b51237db44d590225da43f0f"
  },
  "tiktok": {
   "lector": "Claude in Chrome del OptiPlex (scripts/optiplex/leer_tiktok_chrome.md), sin sesión",
@@ -40,7 +40,7 @@
   "archivo": "tiktok.json",
   "sha256": "0a3700aae4335cbde486a368a12be4c8bd5df515d3fb8a5841d228c9dc112b32",
   "ultimo_fallo": {
-   "cuando": "2026-12-17T11:32:16+00:00",
+   "cuando": "2026-12-21T11:32:09+00:00",
    "motivo": "Chrome no pudo leer TikTok: FALLO: bloqueo en tiktok"
   }
  }
