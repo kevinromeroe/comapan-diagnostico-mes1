@@ -1,49 +1,194 @@
 {
  "fuente": "Claude in Chrome del OptiPlex (scripts/optiplex/leer_tiktok_chrome.md), sin sesión",
- "capturado": "2026-12-10T15:52:15+00:00",
+ "capturado": "2026-12-24T11:34:01+00:00",
  "periodo": "2026-12",
  "perfil": {
   "name": "comapanco",
   "nickName": "Comapan 🍞",
   "signature": "El sabor de la una sonrisa se transmite",
   "verified": false,
-  "fans": 6873,
+  "fans": 7489,
   "following": 94,
-  "video": 435,
-  "heart": 45800
+  "video": 437,
+  "heart": 46600
  },
  "items": [
   {
-   "id": "7715581544655719701",
-   "text": null,
-   "createTime": 1796423817,
-   "createTimeISO": "2026-12-04T22:36:57.000Z",
-   "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7715581544655719701",
-   "diggCount": null,
-   "commentCount": null,
-   "shareCount": null,
-   "collectCount": null,
-   "playCount": 291,
+   "id": "7722584056650550549",
+   "text": "Nadie en el equipo sobrevivió al antojo. 😂 Es que abrir una caja de Ponqué de Navidad y quedarse de pie es demasiado pedir. 🤤❤️ ¿A quién le pasaría lo mismo? ¡Etiquétalo! 👀 #NavidadComapantástica #PonquéDeNavidad #AntojosComapan",
+   "createTime": 1798054216,
+   "createTimeISO": "2026-12-23T19:30:16.000Z",
+   "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7722584056650550549",
+   "diggCount": 17,
+   "commentCount": 0,
+   "shareCount": 0,
+   "collectCount": 0,
+   "playCount": 459,
    "isSlideshow": false,
    "isPinned": false,
-   "hashtags": [],
+   "hashtags": [
+    {
+     "name": "navidadcomapantástica"
+    },
+    {
+     "name": "ponquédenavidad"
+    },
+    {
+     "name": "antojoscomapan"
+    }
+   ],
    "videoMeta": {
     "coverUrl": null,
-    "duration": null
+    "duration": 13
    },
    "authorMeta": {
     "name": "comapanco",
     "nickName": "Comapan 🍞",
     "signature": "El sabor de la una sonrisa se transmite",
     "verified": false,
-    "fans": 6873,
+    "fans": 7489,
     "following": 94,
-    "video": 435,
-    "heart": 45800
+    "video": 437,
+    "heart": 46600
    },
    "isAd": false,
    "_tolerancia": {},
-   "_origen": "no_abierta",
+   "_origen": "json",
+   "fuente": "optiplex-chrome"
+  },
+  {
+   "id": "7721804871678135573",
+   "text": "Cuando la vida te manda una cosa detrás de otra, pero la Navidad Comapantástica te guarda una sorpresa. 😂❤️ Porque a veces un pequeño detalle es suficiente para endulzarnos el día y devolvernos la sonrisa. 🎄✨ ¡Que nunca nos falten esos momentos bonitos e inesperados! #NavidadComapantástica #POV #PequeñosGestos",
+   "createTime": 1797872798,
+   "createTimeISO": "2026-12-21T17:06:38.000Z",
+   "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7721804871678135573",
+   "diggCount": 189,
+   "commentCount": 2,
+   "shareCount": 0,
+   "collectCount": 10,
+   "playCount": 8437,
+   "isSlideshow": false,
+   "isPinned": false,
+   "hashtags": [
+    {
+     "name": "navidadcomapantástica"
+    },
+    {
+     "name": "pov"
+    },
+    {
+     "name": "pequeñosgestos"
+    }
+   ],
+   "videoMeta": {
+    "coverUrl": null,
+    "duration": 36
+   },
+   "authorMeta": {
+    "name": "comapanco",
+    "nickName": "Comapan 🍞",
+    "signature": "El sabor de la una sonrisa se transmite",
+    "verified": false,
+    "fans": 7489,
+    "following": 94,
+    "video": 437,
+    "heart": 46600
+   },
+   "isAd": false,
+   "_tolerancia": {},
+   "_origen": "json",
+   "fuente": "optiplex-chrome"
+  },
+  {
+   "id": "7719600072853343509",
+   "text": "¡A veces, la Navidad solo necesita un empujoncito! 🎄❤️ Y si es para llenar la mesa de sabor, que sea con Comapan. ¡Que nada nos detenga cuando se trata de vivir una Navidad Comapantástica! ✨ #NavidadComapantástica #Navidad #comapan #trend ",
+   "createTime": 1797359453,
+   "createTimeISO": "2026-12-15T18:30:53.000Z",
+   "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7719600072853343509",
+   "diggCount": 48,
+   "commentCount": 3,
+   "shareCount": 2,
+   "collectCount": 2,
+   "playCount": 2428,
+   "isSlideshow": false,
+   "isPinned": false,
+   "hashtags": [
+    {
+     "name": "NavidadComapantástica"
+    },
+    {
+     "name": "Navidad"
+    },
+    {
+     "name": "comapan"
+    },
+    {
+     "name": "trend"
+    }
+   ],
+   "videoMeta": {
+    "coverUrl": null,
+    "duration": 18
+   },
+   "authorMeta": {
+    "name": "comapanco",
+    "nickName": "Comapan 🍞",
+    "signature": "El sabor de la una sonrisa se transmite",
+    "verified": false,
+    "fans": 7489,
+    "following": 94,
+    "video": 437,
+    "heart": 46600
+   },
+   "isAd": false,
+   "_tolerancia": {},
+   "_origen": "json",
+   "fuente": "optiplex-chrome"
+  },
+  {
+   "id": "7715581544655719701",
+   "text": "¡En Comapan ya estamos preparando todo para vivir una Navidad Comapantástica! 🎄❤️ Nuestro equipo se une para llenar de sabor, alegría y mucha ilusión esta temporada tan especial. Porque queremos llegar a todas las mesas de Colombia y compartir esos momentos que hacen de la Navidad una época única. ¡Que esta Navidad se sienta más Comapantástica que nunca! #NavidadComapantástica #NavidadConComapan #Comapan #Navidad",
+   "createTime": 1796423817,
+   "createTimeISO": "2026-12-04T22:36:57.000Z",
+   "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7715581544655719701",
+   "diggCount": 361,
+   "commentCount": 6,
+   "shareCount": 4,
+   "collectCount": 27,
+   "playCount": 12400,
+   "isSlideshow": false,
+   "isPinned": false,
+   "hashtags": [
+    {
+     "name": "navidadcomapantástica"
+    },
+    {
+     "name": "navidadconcomapan"
+    },
+    {
+     "name": "comapan"
+    },
+    {
+     "name": "navidad"
+    }
+   ],
+   "videoMeta": {
+    "coverUrl": null,
+    "duration": 28
+   },
+   "authorMeta": {
+    "name": "comapanco",
+    "nickName": "Comapan 🍞",
+    "signature": "El sabor de la una sonrisa se transmite",
+    "verified": false,
+    "fans": 7489,
+    "following": 94,
+    "video": 437,
+    "heart": 46600
+   },
+   "isAd": false,
+   "_tolerancia": {},
+   "_origen": "json",
    "fuente": "optiplex-chrome"
   }
  ]
