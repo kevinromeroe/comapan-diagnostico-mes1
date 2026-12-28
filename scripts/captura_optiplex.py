@@ -13,9 +13,10 @@ Qué hace:
   Instagram → ~/repos/fichas-creadores/scripts/ig_sin_sesion.py cuenta (navegador limpio, sin sesión, US$0).
               Respeta su ritmo y su tope por hora; si se detiene (bloqueo, tope, cambio de Instagram) la captura de IG
               falla: NO hay respaldo de Apify. Sin sesión Instagram no da vistas ni compartidos (quedan null).
-  TikTok    → `claude -p <scripts/optiplex/leer_tiktok_chrome.md> --chrome` en el Chrome del OptiPlex, sin sesión,
+  TikTok    → primero el lector común sin Chrome (~/ops/tiktok-ytdlp/tiktok_sin_sesion.py, yt-dlp, Kevin 28-dic-2026);
+              si falla, `claude -p <scripts/optiplex/leer_tiktok_chrome.md> --chrome` en el Chrome del OptiPlex, sin sesión,
               bajo el candado /tmp/chrome-optiplex.lock (el mismo de la corrida de influencers y fichas-creadores).
-              Si Chrome no puede leer, la captura de TikTok falla: NO hay respaldo de Apify.
+              Si los dos fallan, la captura de TikTok falla: NO hay respaldo de Apify.
   Salida    → datos_internos/<periodo>/{instagram,tiktok,manifiesto}.json con ítems en el formato de los actores de
               Apify (apify/instagram-scraper y clockworks/tiktok-profile-scraper), para que normalize.py no cambie.
               Las miniaturas se bajan en el acto a assets/thumbs/ (las URL del CDN caducan en horas), con el mismo
@@ -37,6 +38,7 @@ import sys
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
@@ -44,6 +46,8 @@ FICHAS = HOME / "repos" / "fichas-creadores"
 IG_PY = HOME / "ops" / "ig-comentarios" / ".venv" / "bin" / "python"
 LECTOR_IG = FICHAS / "scripts" / "ig_sin_sesion.py"
 PROMPT_TT = ROOT / "scripts" / "optiplex" / "leer_tiktok_chrome.md"
+TT_PY = HOME / "ops" / "tiktok-ytdlp" / ".venv" / "bin" / "python"
+LECTOR_TT = HOME / "ops" / "tiktok-ytdlp" / "tiktok_sin_sesion.py"
 CANDADO = "/tmp/chrome-optiplex.lock"
 CRUDOS = HOME / "datos" / "crudos" / "comapan"
 THUMBS = ROOT / "assets" / "thumbs"
@@ -148,7 +152,35 @@ def capturar_ig(desde: str, crudos: Path, maximo: int) -> tuple[dict, list[dict]
 
 # ---------------------------------------------------------------- TikTok
 
-def capturar_tt(desde: str, crudos: Path) -> tuple[dict, list[dict], dict]:
+class LecturaTT(NamedTuple):
+    d: dict          # {"perfil", "items", "leidos"}: el formato común de los lectores de TikTok
+    final: str       # «LEIDO n»
+    lector: str      # descripción para el manifiesto
+    fuente: str      # marca de cada publicación
+    crudo: Path
+
+
+def leer_tt_comun(desde: str, crudos: Path) -> LecturaTT:
+    """Lector común de Datalítica, sin Chrome (~/ops/tiktok-ytdlp, decisión de Kevin 28-dic-2026)."""
+    salida = crudos / "tiktok_lector.json"
+    print(f"TikTok: lector común sin Chrome (yt-dlp) @{TT_USUARIO} desde {desde}", flush=True)
+    try:
+        r = subprocess.run([str(TT_PY), str(LECTOR_TT), "perfil", TT_USUARIO, "--desde", desde,
+                            "--salida", str(salida)], capture_output=True, text=True, timeout=600)
+        out = (r.stdout or "") + (r.stderr or "")
+    except (subprocess.TimeoutExpired, OSError) as e:
+        out = f"FALLO: {e}"
+    (crudos / "tiktok_lector.log").write_text(out, encoding="utf-8")
+    final = ultima_linea(out, "el lector común no dio un resultado")
+    print(f"TikTok: {final}")
+    if not final.startswith("LEIDO") or not salida.exists():
+        raise Fallo(f"lector común: {final[:200]}")
+    return LecturaTT(json.loads(salida.read_text(encoding="utf-8")), final,
+                     "~/ops/tiktok-ytdlp/tiktok_sin_sesion.py (yt-dlp, sin sesión, sin Chrome)", "optiplex-ytdlp", salida)
+
+
+def leer_tt_chrome(desde: str, crudos: Path) -> LecturaTT:
+    """Respaldo: Claude in Chrome del OptiPlex (falla seguido por captcha en el perfil)."""
     salida = crudos / "tiktok_captura.json"
     url = f"https://www.tiktok.com/@{TT_USUARIO}"
     prompt = (PROMPT_TT.read_text(encoding="utf-8").replace("__URL__", url).replace("__HANDLE__", TT_USUARIO)
@@ -165,59 +197,99 @@ def capturar_tt(desde: str, crudos: Path) -> tuple[dict, list[dict], dict]:
         except subprocess.TimeoutExpired:
             out, err = "FALLO: se pasó el tiempo límite (40 min)", ""
     (crudos / "tiktok_claude.log").write_text(out + ("\n--- stderr ---\n" + err if err else ""), encoding="utf-8")
-    final = next((l.strip() for l in reversed(out.strip().splitlines())
-                  if l.strip().startswith(("LEIDO", "PERFIL_INVALIDO", "FALLO"))), "FALLO: Claude no dio un resultado")
+    final = ultima_linea(out, "Claude no dio un resultado")
     print(f"TikTok: {final}")
     if not final.startswith("LEIDO") or not salida.exists():
         raise Fallo(f"Chrome no pudo leer TikTok: {final[:200]}")
-    d = json.loads(salida.read_text(encoding="utf-8"))
+    return LecturaTT(json.loads(salida.read_text(encoding="utf-8")), final,
+                     "Claude in Chrome del OptiPlex (scripts/optiplex/leer_tiktok_chrome.md), sin sesión",
+                     "optiplex-chrome", salida)
+
+
+def ultima_linea(out: str, si_no_hay: str) -> str:
+    return next((l.strip() for l in reversed(out.strip().splitlines())
+                 if l.strip().startswith(("LEIDO", "PERFIL_INVALIDO", "FALLO"))), f"FALLO: {si_no_hay}")
+
+
+def capturar_tt(desde: str, crudos: Path, lectores=(leer_tt_comun, leer_tt_chrome)) -> tuple[dict, list[dict], dict]:
+    """Primero el lector común; si falla, el siguiente (Chrome). Apify no entra aquí (lo decide la ingesta)."""
+    motivos = []
+    for leer in lectores:
+        try:
+            lectura = leer(desde, crudos)
+            break
+        except Fallo as e:
+            motivos.append(str(e))
+            print(f"TikTok: ✗ {e}", flush=True)
+    else:
+        raise Fallo(" · ".join(motivos))
+    author, items = convertir_tt(lectura.d, lectura.fuente)
+    info = {"lector": lectura.lector, "resultado": lectura.final, "publicaciones_listadas": len(items),
+            "publicaciones_abiertas": sum(1 for x in items if x["_origen"] != "no_abierta"),
+            "crudo": str(lectura.crudo), "sha256_crudo": sha256(lectura.crudo) if lectura.crudo.exists() else None}
+    if motivos:
+        info["respaldo_por"] = " · ".join(motivos)
+    print(f"TikTok: {author.get('fans')} seguidores, {len(items)} publicaciones listadas, "
+          f"{info['publicaciones_abiertas']} abiertas")
+    return author, items, info
+
+
+def convertir_tt(d: dict, fuente: str) -> tuple[dict, list[dict]]:
+    """Formato común de los lectores → formato de clockworks/tiktok-profile-scraper (lo que espera normalize)."""
     if not isinstance(d.get("items"), list) or not isinstance(d.get("leidos"), dict):
         raise Fallo("la captura de TikTok no tiene el formato esperado (items + leidos)")
+    author = autor_tt(d.get("perfil") or {})
+    items, vistos = [], set()
+    for it in d["items"]:
+        pid = str(it.get("id") or "")
+        if pid.isdigit() and pid not in vistos:
+            vistos.add(pid)
+            items.append(item_tt(pid, it, d["leidos"].get(pid) or {}, author, fuente))
+    return author, items
 
-    pf = d.get("perfil") or {}
-    author = {k: v for k, v in {
+
+def autor_tt(pf: dict) -> dict:
+    return {k: v for k, v in {
         "name": TT_USUARIO, "nickName": pf.get("nombre"), "signature": pf.get("bio"), "verified": pf.get("verificado"),
         "fans": cifra(pf.get("seguidores"))[0], "following": cifra(pf.get("siguiendo"))[0],
         "video": cifra(pf.get("videos"))[0], "heart": cifra(pf.get("corazones"))[0], "bioLink": pf.get("bio_link"),
     }.items() if v is not None}
 
-    items, vistos = [], set()
-    for it in d["items"]:
-        pid = str(it.get("id") or "")
-        if not pid.isdigit() or pid in vistos:
-            continue
-        vistos.add(pid)
-        l = d["leidos"].get(pid) or {}
-        ct = int(pid) >> 32 or l.get("create_time")
-        tol, valores = {}, {}
-        for campo, clave in (("diggCount", "me_gusta"), ("commentCount", "comentarios"), ("shareCount", "compartidos"),
-                             ("collectCount", "guardados"), ("playCount", "vistas")):
-            bruto = l.get(clave)
-            if bruto is None and clave == "vistas":
-                bruto = it.get("vistas")   # la miniatura del perfil (suele venir abreviada)
-            valores[campo], t = cifra(bruto)
-            if t:
-                tol[campo] = t
-        items.append({
-            "id": pid, "text": l.get("texto") if l else None,
-            "createTime": ct, "createTimeISO": datetime.fromtimestamp(ct, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
-            "webVideoUrl": f"https://www.tiktok.com/@{TT_USUARIO}/video/{pid}",
-            **valores,
-            "isSlideshow": str(it.get("tipo") or "").lower() == "fotos" or "/photo/" in str(it.get("url") or ""),
-            "isPinned": bool(l.get("fijado") or it.get("fijado")),
-            "hashtags": [{"name": h.lstrip("#")} for h in (l.get("hashtags") or []) if h],
-            "videoMeta": {"coverUrl": l.get("portada"), "duration": l.get("duracion")},
-            "authorMeta": author, "isAd": False,
-            "_tolerancia": tol, "_origen": l.get("origen") or ("no_abierta" if not l else None),
-            "fuente": "optiplex-chrome",
-        })
-    info = {"lector": "Claude in Chrome del OptiPlex (scripts/optiplex/leer_tiktok_chrome.md), sin sesión",
-            "resultado": final, "publicaciones_listadas": len(items),
-            "publicaciones_abiertas": sum(1 for x in items if x["_origen"] not in ("no_abierta",)),
-            "crudo": str(salida), "sha256_crudo": sha256(salida)}
-    print(f"TikTok: {author.get('fans')} seguidores, {len(items)} publicaciones listadas, "
-          f"{info['publicaciones_abiertas']} abiertas")
-    return author, items, info
+
+def cifras_tt(it: dict, l: dict) -> tuple[dict, dict]:
+    """Cifras leídas → (valores, tolerancia por redondeo de las abreviadas)."""
+    tol, valores = {}, {}
+    for campo, clave in (("diggCount", "me_gusta"), ("commentCount", "comentarios"), ("shareCount", "compartidos"),
+                         ("collectCount", "guardados"), ("playCount", "vistas")):
+        bruto = l.get(clave)
+        if bruto is None and clave == "vistas":
+            bruto = it.get("vistas")   # la miniatura del perfil (suele venir abreviada)
+        valores[campo], t = cifra(bruto)
+        if t:
+            tol[campo] = t
+    return valores, tol
+
+
+def es_fotos(it: dict) -> bool:
+    return str(it.get("tipo") or "").lower() == "fotos" or "/photo/" in str(it.get("url") or "")
+
+
+def item_tt(pid: str, it: dict, l: dict, author: dict, fuente: str) -> dict:
+    ct = int(pid) >> 32 or l.get("create_time")
+    valores, tol = cifras_tt(it, l)
+    return {
+        "id": pid, "text": l.get("texto") if l else None,
+        "createTime": ct, "createTimeISO": datetime.fromtimestamp(ct, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+        "webVideoUrl": f"https://www.tiktok.com/@{TT_USUARIO}/video/{pid}",
+        **valores,
+        "isSlideshow": es_fotos(it),
+        "isPinned": bool(l.get("fijado") or it.get("fijado")),
+        "hashtags": [{"name": h.lstrip("#")} for h in (l.get("hashtags") or []) if h],
+        "videoMeta": {"coverUrl": l.get("portada"), "duration": l.get("duracion")},
+        "authorMeta": author, "isAd": False,
+        "_tolerancia": tol, "_origen": l.get("origen") or ("no_abierta" if not l else None),
+        "fuente": fuente,
+    }
 
 
 # ---------------------------------------------------------------- main
