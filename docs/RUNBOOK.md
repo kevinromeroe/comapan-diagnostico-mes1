@@ -193,13 +193,20 @@ OptiPlex                                                         GitHub Actions 
  └ scripts/captura_optiplex.py                                    ├ IG y TikTok: datos_internos/P/*.json → normalize (igual)
     ├ IG: fichas-creadores/scripts/ig_sin_sesion.py cuenta        │   · lo no leído (null) conserva lo guardado en Supabase
     │     (navegador limpio, sin sesión, tope 300 consultas/h)    │   · cuenta: campos vacíos ← último snapshot guardado
-    ├ TikTok: claude -p scripts/optiplex/leer_tiktok_chrome.md    │   · NO se borran posts ausentes (_quitar_borrados no corre)
+    ├ TikTok: 1) ~/ops/tiktok-ytdlp/tiktok_sin_sesion.py (yt-dlp)  │   · NO se borran posts ausentes (_quitar_borrados no corre)
+    │         2) si falla: claude -p scripts/optiplex/leer_tiktok_chrome.md
     │     --chrome (Chrome del OptiPlex, sin sesión,              ├ FB y LinkedIn: Apify como siempre
     │     candado /tmp/chrome-optiplex.lock)                       └ resto igual (thumbnails, build y PDF en cadena)
     ├ miniaturas → assets/thumbs/ en el acto (mismo nombre que la ingesta)
     └ datos_internos/P/{instagram,tiktok,manifiesto}.json
 ```
 
+- **TikTok sin Chrome (Kevin, 28-dic-2026):** primero el lector común de Datalítica `~/ops/tiktok-ytdlp/tiktok_sin_sesion.py`
+  (yt-dlp: la lista del perfil ya trae vistas, me gusta, comentarios, compartidos y guardados; los seguidores salen del JSON
+  público de la página del perfil). Son 2 consultas y unos 6 s, sin captcha. Si falla, se usa el prompt de Chrome de siempre, y en
+  el manifiesto queda `respaldo_por` con el motivo. Prueba del 28-dic: los mismos 4 videos que leyó Chrome el 24-dic, con todas las
+  cifras al alza. Las publicaciones salen con `fuente: optiplex-ytdlp` (o `optiplex-chrome` si se usó el respaldo).
+  Pruebas: `python3 tests/test_captura_optiplex.py` (lectores falsos, sin red).
 - **Sin respaldo de Apify para IG/TikTok:** si el lector de IG se detiene (bloqueo, tope por hora, cambio de Instagram) o
   Chrome no puede leer TikTok (captcha, cuelgue), esa red no se escribe y el script sale con código 2. Con
   `fuente=optiplex`, si faltan `instagram.json` o `tiktok.json` de un mes, ese mes no se ingesta (error en Actions) y
@@ -229,7 +236,8 @@ python3 tests/test_interno.py                     # pruebas con Supabase/Apify f
 | IG: reels fuera de la cuadrícula (solo en la pestaña Reels) no salen sin sesión | El post no se captura | No se borra; conserva lo guardado (no se actualizan sus cifras) |
 | IG: total de publicaciones del perfil, categoría, tipo de cuenta, web vienen vacíos | — | Se completan con el último snapshot guardado |
 | IG: tope 300 consultas/h compartido con fichas e influencers | Una captura usa ~5 | Si se llega al tope, falla y se reintenta luego |
-| TikTok por Chrome: captcha o cuelgue del renderer (visto el 6-dic-2026) | No hay datos de TikTok | Falla sin Apify; reintentar otro momento |
+| TikTok por Chrome: captcha en el perfil o cuelgue del renderer (6 de 8 capturas entre el 6 y el 28-dic) | Ya no es la fuente principal | El lector común va primero; Chrome queda de respaldo |
+| TikTok: las vistas de más de 10 mil vienen redondeadas («12.9K») | Igual que en Chrome | Nada que hacer |
 | TikTok: `views_totales_90d` de la cuenta (suma de todos los videos que trae Apify) | La captura solo trae la ventana | Se conserva el valor guardado (no se muestra en el dashboard) |
 | `claude -p` necesita la sesión de Claude del OptiPlex vigente | Sin ella no hay TikTok | Renovar con `claude setup-token` para tareas desatendidas |
 
@@ -244,4 +252,4 @@ python3 tests/test_interno.py                     # pruebas con Supabase/Apify f
 
 ---
 
-*Última actualización: 2026-12-07 (sección 10, fuente OptiPlex en prueba)*
+*Última actualización: 2026-12-28 (sección 10: TikTok por el lector común sin Chrome)*
