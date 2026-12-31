@@ -1,16 +1,16 @@
 {
- "fuente": "Claude in Chrome del OptiPlex (scripts/optiplex/leer_tiktok_chrome.md), sin sesión",
- "capturado": "2026-12-24T11:34:01+00:00",
+ "fuente": "~/ops/tiktok-ytdlp/tiktok_sin_sesion.py (yt-dlp, sin sesión, sin Chrome)",
+ "capturado": "2026-12-31T11:30:28+00:00",
  "periodo": "2026-12",
  "perfil": {
   "name": "comapanco",
   "nickName": "Comapan 🍞",
   "signature": "El sabor de la una sonrisa se transmite",
   "verified": false,
-  "fans": 7489,
+  "fans": 7681,
   "following": 94,
   "video": 437,
-  "heart": 46600
+  "heart": 46848
  },
  "items": [
   {
@@ -19,26 +19,26 @@
    "createTime": 1798054216,
    "createTimeISO": "2026-12-23T19:30:16.000Z",
    "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7722584056650550549",
-   "diggCount": 17,
-   "commentCount": 0,
+   "diggCount": 25,
+   "commentCount": 1,
    "shareCount": 0,
    "collectCount": 0,
-   "playCount": 459,
+   "playCount": 681,
    "isSlideshow": false,
    "isPinned": false,
    "hashtags": [
     {
-     "name": "navidadcomapantástica"
+     "name": "NavidadComapantástica"
     },
     {
-     "name": "ponquédenavidad"
+     "name": "PonquéDeNavidad"
     },
     {
-     "name": "antojoscomapan"
+     "name": "AntojosComapan"
     }
    ],
    "videoMeta": {
-    "coverUrl": null,
+    "coverUrl": "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-0037/oYfRIEFzs1PiBAMY51CeQHVQgAFpBrACLODUAE~tplv-tiktokx-dmt-logom:tos-alisg-i-0068/o0vr4jFfAAAxARmAgEFVLIUDOfpdGUCEBECAsI.image?dr=14573&x-expires=1798887600&x-signature=9GqX0JoKnCkgY3j5SXDGiBHxjx4%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=43f4a2f9&idc=my2",
     "duration": 13
    },
    "authorMeta": {
@@ -46,15 +46,15 @@
     "nickName": "Comapan 🍞",
     "signature": "El sabor de la una sonrisa se transmite",
     "verified": false,
-    "fans": 7489,
+    "fans": 7681,
     "following": 94,
     "video": 437,
-    "heart": 46600
+    "heart": 46848
    },
    "isAd": false,
    "_tolerancia": {},
    "_origen": "json",
-   "fuente": "optiplex-chrome"
+   "fuente": "optiplex-ytdlp"
   },
   {
    "id": "7721804871678135573",
@@ -62,26 +62,26 @@
    "createTime": 1797872798,
    "createTimeISO": "2026-12-21T17:06:38.000Z",
    "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7721804871678135573",
-   "diggCount": 189,
+   "diggCount": 338,
    "commentCount": 2,
-   "shareCount": 0,
-   "collectCount": 10,
-   "playCount": 8437,
+   "shareCount": 2,
+   "collectCount": 18,
+   "playCount": 17500,
    "isSlideshow": false,
    "isPinned": false,
    "hashtags": [
     {
-     "name": "navidadcomapantástica"
+     "name": "NavidadComapantástica"
     },
     {
-     "name": "pov"
+     "name": "POV"
     },
     {
-     "name": "pequeñosgestos"
+     "name": "PequeñosGestos"
     }
    ],
    "videoMeta": {
-    "coverUrl": null,
+    "coverUrl": "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-0037/osA0EiQP5yYHBXBAclaapoEAAM1lAp8xAIivK~tplv-tiktokx-origin.image?dr=14575&x-expires=1798887600&x-signature=UlZvUKDp81jorx%2B97xfHstrvrRc%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=43f4a2f9&idc=my2",
     "duration": 36
    },
    "authorMeta": {
@@ -89,15 +89,15 @@
     "nickName": "Comapan 🍞",
     "signature": "El sabor de la una sonrisa se transmite",
     "verified": false,
-    "fans": 7489,
+    "fans": 7681,
     "following": 94,
     "video": 437,
-    "heart": 46600
+    "heart": 46848
    },
    "isAd": false,
    "_tolerancia": {},
    "_origen": "json",
-   "fuente": "optiplex-chrome"
+   "fuente": "optiplex-ytdlp"
   },
   {
    "id": "7719600072853343509",
@@ -105,11 +105,11 @@
    "createTime": 1797359453,
    "createTimeISO": "2026-12-15T18:30:53.000Z",
    "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7719600072853343509",
-   "diggCount": 48,
+   "diggCount": 78,
    "commentCount": 3,
    "shareCount": 2,
-   "collectCount": 2,
-   "playCount": 2428,
+   "collectCount": 4,
+   "playCount": 3076,
    "isSlideshow": false,
    "isPinned": false,
    "hashtags": [
@@ -127,7 +127,7 @@
     }
    ],
    "videoMeta": {
-    "coverUrl": null,
+    "coverUrl": "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-0037/okPQ8Iy6PAZAAAihin6EDhXGYEBaBqHO2kSBA~tplv-tiktokx-origin.image?dr=14575&x-expires=1798887600&x-signature=KzmWOAW7psCRa0CKKR5TZ21fug8%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=43f4a2f9&idc=my2",
     "duration": 18
    },
    "authorMeta": {
@@ -135,15 +135,15 @@
     "nickName": "Comapan 🍞",
     "signature": "El sabor de la una sonrisa se transmite",
     "verified": false,
-    "fans": 7489,
+    "fans": 7681,
     "following": 94,
     "video": 437,
-    "heart": 46600
+    "heart": 46848
    },
    "isAd": false,
    "_tolerancia": {},
    "_origen": "json",
-   "fuente": "optiplex-chrome"
+   "fuente": "optiplex-ytdlp"
   },
   {
    "id": "7715581544655719701",
@@ -151,29 +151,29 @@
    "createTime": 1796423817,
    "createTimeISO": "2026-12-04T22:36:57.000Z",
    "webVideoUrl": "https://www.tiktok.com/@comapanco/video/7715581544655719701",
-   "diggCount": 361,
-   "commentCount": 6,
-   "shareCount": 4,
-   "collectCount": 27,
-   "playCount": 12400,
+   "diggCount": 388,
+   "commentCount": 8,
+   "shareCount": 9,
+   "collectCount": 29,
+   "playCount": 13000,
    "isSlideshow": false,
    "isPinned": false,
    "hashtags": [
     {
-     "name": "navidadcomapantástica"
+     "name": "NavidadComapantástica"
     },
     {
-     "name": "navidadconcomapan"
+     "name": "NavidadConComapan"
     },
     {
-     "name": "comapan"
+     "name": "Comapan"
     },
     {
-     "name": "navidad"
+     "name": "Navidad"
     }
    ],
    "videoMeta": {
-    "coverUrl": null,
+    "coverUrl": "https://p16-common-sign.tiktokcdn.com/tos-alisg-p-0037/osEAQcrf0RJIufERNgEroAFCyAoDRAgBAL1tmC~tplv-tiktokx-origin.image?dr=14575&x-expires=1798887600&x-signature=Ncgwcw7W4%2FYBBjduJqAERHPoawA%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=43f4a2f9&idc=my2",
     "duration": 28
    },
    "authorMeta": {
@@ -181,15 +181,15 @@
     "nickName": "Comapan 🍞",
     "signature": "El sabor de la una sonrisa se transmite",
     "verified": false,
-    "fans": 7489,
+    "fans": 7681,
     "following": 94,
     "video": 437,
-    "heart": 46600
+    "heart": 46848
    },
    "isAd": false,
    "_tolerancia": {},
    "_origen": "json",
-   "fuente": "optiplex-chrome"
+   "fuente": "optiplex-ytdlp"
   }
  ]
 }

@@ -23,26 +23,26 @@
    "ya_estaba": 24
   },
   "archivo": "instagram.json",
-  "sha256": "d747df69a47d1d0387112b612a4daa286b0f75ad49bde7cdde56f0a67f4a435f"
+  "sha256": "d747df69a47d1d0387112b612a4daa286b0f75ad49bde7cdde56f0a67f4a435f",
+  "ultimo_fallo": {
+   "cuando": "2026-12-31T11:30:28+00:00",
+   "motivo": "lector de Instagram detenido: Instagram devolvió un error (publicaciones): {\"errors\": [{\"message\": \"A server error missing_required_variable_value occured. Check server logs for details.\", \"severity\": \"CRITICAL\", \"mids\": [\"bcac470d6b60e935bf115c91b1a851b6\"], \"debug_link\": \"h"
+  }
  },
  "tiktok": {
-  "lector": "Claude in Chrome del OptiPlex (scripts/optiplex/leer_tiktok_chrome.md), sin sesión",
+  "lector": "~/ops/tiktok-ytdlp/tiktok_sin_sesion.py (yt-dlp, sin sesión, sin Chrome)",
   "resultado": "LEIDO 4",
   "publicaciones_listadas": 4,
   "publicaciones_abiertas": 4,
-  "crudo": "/home/kevin/datos/crudos/comapan/2026-12-24_063002/tiktok_captura.json",
-  "sha256_crudo": "0d69d4e7c06104a6de3004905f20bdc9ccd0ce841b008ada8b89d2548d50e3c4",
-  "capturado": "2026-12-24T11:34:01+00:00",
+  "crudo": "/home/kevin/datos/crudos/comapan/2026-12-31_063002/tiktok_lector.json",
+  "sha256_crudo": "2c807b8b313d38c13de19702a0fc7c4b71725e6e0723159ca2cf38c7148c28ca",
+  "capturado": "2026-12-31T11:30:28+00:00",
   "items_periodo": 4,
   "miniaturas": {
-   "sin_url": 2,
-   "ya_estaba": 2
+   "ya_estaba": 3,
+   "ok": 1
   },
   "archivo": "tiktok.json",
-  "sha256": "f66c1ef99df1d1beaef16e8f879aa161bada3c10afc64a382259b2057e4bb25c",
-  "ultimo_fallo": {
-   "cuando": "2026-12-28T11:31:20+00:00",
-   "motivo": "Chrome no pudo leer TikTok: FALLO: bloqueo en tiktok"
-  }
+  "sha256": "0c4293b86c702be025189620fee49f448ae32d0369d73bb97cc31321c4924bcd"
  }
 }
